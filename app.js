@@ -46,6 +46,20 @@ const APPS_DATA = [
     }
 ];
 
+const PLATFORM_LABELS = {
+    all: 'All',
+    ios: 'iOS',
+    macos: 'macOS',
+    android: 'Android',
+    windows: 'Windows'
+};
+
+let selectedPlatform = 'all';
+
+function formatPlatform(platform) {
+    return PLATFORM_LABELS[platform] || platform;
+}
+
 function applyTheme(theme) {
     const body = document.body;
     const themeToggle = document.getElementById('theme-toggle');
@@ -80,10 +94,14 @@ function loadAppDetails(appId) {
 
     if (!app || !appDetailsContainer) return;
 
+    const platformsText = (app.platforms || []).map(formatPlatform).join(', ');
+
     appDetailsContainer.innerHTML = `
         <h2>${app.name}</h2>
         <p>${app.tagline}</p>
         <p>Last Updated: ${app.lastUpdated}</p>
+        <h3>Supported Platforms</h3>
+        <p>${platformsText || 'Not specified'}</p>
         <h3>Data Collection</h3>
         <p>${app.privacyPolicy.dataCollection}</p>
         <h3>Third-Party Services</h3>
@@ -124,18 +142,66 @@ function loadAppDetails(appId) {
     if (allAppsSection) allAppsSection.classList.add('hidden');
 }
 
+function getAvailablePlatforms() {
+    const uniquePlatforms = new Set();
+    APPS_DATA.forEach(app => {
+        (app.platforms || []).forEach(platform => uniquePlatforms.add(platform));
+    });
+    return ['all', ...uniquePlatforms];
+}
+
+function renderPlatformFilters() {
+    const filtersContainer = document.getElementById('platform-filters');
+    if (!filtersContainer) return;
+
+    filtersContainer.innerHTML = '';
+    const platforms = getAvailablePlatforms();
+
+    platforms.forEach(platform => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.classList.add('filter-btn');
+        if (platform === selectedPlatform) {
+            button.classList.add('active');
+        }
+        button.textContent = formatPlatform(platform);
+        button.addEventListener('click', () => {
+            selectedPlatform = platform;
+            renderPlatformFilters();
+            renderAppCards();
+        });
+        filtersContainer.appendChild(button);
+    });
+}
+
 function renderAppCards() {
     const appCardsContainer = document.getElementById('app-cards');
     if (!appCardsContainer) return;
 
+    const filteredApps = selectedPlatform === 'all'
+        ? APPS_DATA
+        : APPS_DATA.filter(app => Array.isArray(app.platforms) && app.platforms.includes(selectedPlatform));
+
     appCardsContainer.innerHTML = '';
-    APPS_DATA.forEach(app => {
+
+    if (filteredApps.length === 0) {
+        appCardsContainer.innerHTML = '<p class="empty-state">No apps found for the selected platform.</p>';
+        return;
+    }
+
+    filteredApps.forEach(app => {
         const appCard = document.createElement('div');
         appCard.classList.add('app-card');
+
+        const badgesHtml = (app.platforms || [])
+            .map(platform => `<span class="platform-badge">${formatPlatform(platform)}</span>`)
+            .join('');
+
         appCard.innerHTML = `
             <div class="app-icon">${app.icon}</div>
             <h3>${app.name}</h3>
             <p>${app.tagline}</p>
+            <div class="platforms-list">${badgesHtml}</div>
         `;
         appCard.addEventListener('click', () => {
             loadAppDetails(app.id);
@@ -156,6 +222,7 @@ function init() {
         });
     }
 
+    renderPlatformFilters();
     renderAppCards();
 
     const urlParams = new URLSearchParams(window.location.search);
