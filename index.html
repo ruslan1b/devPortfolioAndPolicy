@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Portfolio & App Privacy Policy Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="sticky-header">
+        <div class="theme-toggle">
+            <label for="theme-toggle">
+                <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                <span class="toggle-icon"></span>
+            </label>
+        </div>
+        <h1>Developer Portfolio & App Privacy Policy Hub</h1>
+        <nav>
+            <a href="#all-apps" id="nav-all-apps">All Apps</a>
+        </nav>
+    </header>
+    <main>
+        <section id="all-apps" class="hidden">
+            <h2>Developer Portfolio</h2>
+            <div id="platform-filters" class="platform-filters" role="group" aria-label="Filter by platform"></div>
+            <div id="app-cards" class="app-cards">
+                <!-- App cards will be dynamically generated here -->
+            </div>
+        </section>
+        <section id="app-details" class="hidden">
+            <h2>App Privacy Policy</h2>
+            <div class="app-details-container">
+                <div id="app-details-content" class="app-details-content">
+                    <!-- Privacy policy content will be dynamically generated here -->
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
