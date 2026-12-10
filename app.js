@@ -1,50 +1,26 @@
-const APPS_DATA = [
-    {
-        id: 'focus-timer',
-        name: 'Focus Timer',
-        tagline: 'Effortless Focus',
-        icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2ZM12 20C8.286 20 6 17.714 6 14C6 10.286 8.286 8 12 8C15.714 8 18 10.286 18 14C18 17.714 15.714 20 12 20ZM12 4C8.286 4 6 1.714 6 4C6 7.286 8.286 9 12 9C15.714 9 18 7.286 18 4C18 1.714 15.714 4 12 4Z"/></svg>',
-        lastUpdated: '2023-10-01',
-        platforms: ['ios', 'macos', 'android', 'windows'],
-        privacyPolicy: {
-            dataCollection: 'Focus Timer collects user data such as the duration of focus sessions and the number of sessions completed.',
-            thirdPartyServices: 'Focus Timer does not use any third-party services.',
-            permissions: 'Focus Timer requires access to the device\'s storage to save focus sessions.',
-            childrensPrivacy: 'Focus Timer is not suitable for children.',
-            contactEmail: 'support@focus-timer.com'
-        }
-    },
-    {
-        id: 'pixel-notes',
-        name: 'Pixel Notes',
-        tagline: 'Pixel-Perfect Notes',
-        icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2ZM12 20C8.286 20 6 17.714 6 14C6 10.286 8.286 8 12 8C15.714 8 18 10.286 18 14C18 17.714 15.714 20 12 20ZM12 4C8.286 4 6 1.714 6 4C6 7.286 8.286 9 12 9C15.714 9 18 7.286 18 4C18 1.714 15.714 4 12 4Z"/></svg>',
-        lastUpdated: '2023-09-15',
-        platforms: ['ios', 'macos', 'android', 'windows'],
-        privacyPolicy: {
-            dataCollection: 'Pixel Notes collects user data such as the notes created and the number of notes saved.',
-            thirdPartyServices: 'Pixel Notes does not use any third-party services.',
-            permissions: 'Pixel Notes requires access to the device\'s storage to save notes.',
-            childrensPrivacy: 'Pixel Notes is not suitable for children.',
-            contactEmail: 'support@pixel-notes.com'
-        }
-    },
-    {
-        id: 'cloud-sync',
-        name: 'Cloud Sync',
-        tagline: 'Secure File Sync',
-        icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2ZM12 20C8.286 20 6 17.714 6 14C6 10.286 8.286 8 12 8C15.714 8 18 10.286 18 14C18 17.714 15.714 20 12 20ZM12 4C8.286 4 6 1.714 6 4C6 7.286 8.286 9 12 9C15.714 9 18 7.286 18 4C18 1.714 15.714 4 12 4Z"/></svg>',
-        lastUpdated: '2023-10-10',
-        platforms: ['ios', 'macos', 'android', 'windows'],
-        privacyPolicy: {
-            dataCollection: 'Cloud Sync collects user data such as the files synced and the number of syncs performed.',
-            thirdPartyServices: 'Cloud Sync does not use any third-party services.',
-            permissions: 'Cloud Sync requires access to the device\'s storage to sync files.',
-            childrensPrivacy: 'Cloud Sync is not suitable for children.',
-            contactEmail: 'support@cloud-sync.com'
-        }
+const PLATFORM_LABELS = {
+    all: 'All',
+    ios: 'iOS',
+    macos: 'macOS',
+    android: 'Android',
+    windows: 'Windows'
+};
+
+let selectedPlatform = 'all';
+let APPS_DATA = [];
+
+async function loadAppsData() {
+    const response = await fetch(`./apps.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) {
+        throw new Error(`Failed to load apps.json: ${response.status}`);
     }
-];
+    const data = await response.json();
+    APPS_DATA = Array.isArray(data) ? data : [];
+}
+
+function formatPlatform(platform) {
+    return PLATFORM_LABELS[platform] || platform;
+}
 
 function applyTheme(theme) {
     const body = document.body;
@@ -72,6 +48,28 @@ function showAllApps() {
     if (allAppsEl) allAppsEl.classList.remove('hidden');
 }
 
+function buildChangelogHtml(app) {
+    const latestRelease = Array.isArray(app.changelog) && app.changelog.length > 0
+        ? app.changelog[0]
+        : null;
+
+    if (!latestRelease || !Array.isArray(latestRelease.changes) || latestRelease.changes.length === 0) {
+        return '<p>No recent changes listed.</p>';
+    }
+
+    const releaseMeta = [
+        latestRelease.version ? `v${latestRelease.version}` : null,
+        latestRelease.build ? `Build ${latestRelease.build}` : null,
+        latestRelease.date || null
+    ].filter(Boolean).join(' · ');
+
+    const itemsHtml = latestRelease.changes.map(item => `<li>${item}</li>`).join('');
+    return `
+        ${releaseMeta ? `<p><strong>Latest Release:</strong> ${releaseMeta}</p>` : ''}
+        <ul>${itemsHtml}</ul>
+    `;
+}
+
 function loadAppDetails(appId) {
     const app = APPS_DATA.find(item => item.id === appId);
     const appDetailsContainer = document.getElementById('app-details-content');
@@ -80,20 +78,29 @@ function loadAppDetails(appId) {
 
     if (!app || !appDetailsContainer) return;
 
+    const platformsText = (app.platforms || []).map(formatPlatform).join(', ');
+    const changesHtml = buildChangelogHtml(app);
+    const policy = app.privacyPolicy || {};
+
     appDetailsContainer.innerHTML = `
         <h2>${app.name}</h2>
-        <p>${app.tagline}</p>
-        <p>Last Updated: ${app.lastUpdated}</p>
+        <p>${app.tagline || ''}</p>
+        <p><strong>Version:</strong> ${app.version || '—'} (Build ${app.build || '—'})</p>
+        <p><strong>Last Updated:</strong> ${app.lastUpdated || '—'}</p>
+        <h3>Supported Platforms</h3>
+        <p>${platformsText || 'Not specified'}</p>
+        <h3>Recent Changes</h3>
+        ${changesHtml}
         <h3>Data Collection</h3>
-        <p>${app.privacyPolicy.dataCollection}</p>
+        <p>${policy.dataCollection || 'Not specified'}</p>
         <h3>Third-Party Services</h3>
-        <p>${app.privacyPolicy.thirdPartyServices}</p>
+        <p>${policy.thirdPartyServices || 'Not specified'}</p>
         <h3>Permissions</h3>
-        <p>${app.privacyPolicy.permissions}</p>
+        <p>${policy.permissions || 'Not specified'}</p>
         <h3>Children's Privacy</h3>
-        <p>${app.privacyPolicy.childrensPrivacy}</p>
+        <p>${policy.childrensPrivacy || 'Not specified'}</p>
         <h3>Contact Email</h3>
-        <p>${app.privacyPolicy.contactEmail}</p>
+        <p>${policy.contactEmail || 'Not specified'}</p>
         <div class="actions-row">
             <button type="button" id="copy-link">Copy Direct Privacy Link</button>
             <a href="#all-apps" id="back-to-apps">Back to All Apps</a>
@@ -124,18 +131,66 @@ function loadAppDetails(appId) {
     if (allAppsSection) allAppsSection.classList.add('hidden');
 }
 
+function getAvailablePlatforms() {
+    const uniquePlatforms = new Set();
+    APPS_DATA.forEach(app => {
+        (app.platforms || []).forEach(platform => uniquePlatforms.add(platform));
+    });
+    return ['all', ...uniquePlatforms];
+}
+
+function renderPlatformFilters() {
+    const filtersContainer = document.getElementById('platform-filters');
+    if (!filtersContainer) return;
+
+    filtersContainer.innerHTML = '';
+    const platforms = getAvailablePlatforms();
+
+    platforms.forEach(platform => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.classList.add('filter-btn');
+        if (platform === selectedPlatform) {
+            button.classList.add('active');
+        }
+        button.textContent = formatPlatform(platform);
+        button.addEventListener('click', () => {
+            selectedPlatform = platform;
+            renderPlatformFilters();
+            renderAppCards();
+        });
+        filtersContainer.appendChild(button);
+    });
+}
+
 function renderAppCards() {
     const appCardsContainer = document.getElementById('app-cards');
     if (!appCardsContainer) return;
 
+    const filteredApps = selectedPlatform === 'all'
+        ? APPS_DATA
+        : APPS_DATA.filter(app => Array.isArray(app.platforms) && app.platforms.includes(selectedPlatform));
+
     appCardsContainer.innerHTML = '';
-    APPS_DATA.forEach(app => {
+
+    if (filteredApps.length === 0) {
+        appCardsContainer.innerHTML = '<p class="empty-state">No apps found for the selected platform.</p>';
+        return;
+    }
+
+    filteredApps.forEach(app => {
         const appCard = document.createElement('div');
         appCard.classList.add('app-card');
+
+        const badgesHtml = (app.platforms || [])
+            .map(platform => `<span class="platform-badge">${formatPlatform(platform)}</span>`)
+            .join('');
+
         appCard.innerHTML = `
-            <div class="app-icon">${app.icon}</div>
+            <div class="app-icon">${app.icon || ''}</div>
             <h3>${app.name}</h3>
-            <p>${app.tagline}</p>
+            <p>${app.tagline || ''}</p>
+            <div class="platforms-list">${badgesHtml}</div>
         `;
         appCard.addEventListener('click', () => {
             loadAppDetails(app.id);
@@ -144,9 +199,14 @@ function renderAppCards() {
     });
 }
 
-function init() {
+async function init() {
     const savedTheme = localStorage.getItem('theme') || 'dark';
     applyTheme(savedTheme);
+
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('change', toggleTheme);
+    }
 
     const navAllApps = document.getElementById('nav-all-apps');
     if (navAllApps) {
@@ -156,6 +216,19 @@ function init() {
         });
     }
 
+    try {
+        await loadAppsData();
+    } catch (error) {
+        console.error(error);
+        const appCardsContainer = document.getElementById('app-cards');
+        if (appCardsContainer) {
+            appCardsContainer.innerHTML = '<p class="empty-state">Failed to load applications data.</p>';
+        }
+        showAllApps();
+        return;
+    }
+
+    renderPlatformFilters();
     renderAppCards();
 
     const urlParams = new URLSearchParams(window.location.search);
