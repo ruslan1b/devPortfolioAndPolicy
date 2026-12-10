@@ -1,0 +1,83 @@
+[
+  {
+    "id": "focus-timer",
+    "name": "Focus Timer",
+    "tagline": "Effortless Focus",
+    "version": "1.4.0",
+    "build": "42",
+    "lastUpdated": "2026-12-05",
+    "platforms": ["ios", "macos", "android", "windows"],
+    "changelog": [
+      {
+        "version": "1.4.0",
+        "build": "42",
+        "date": "2026-12-05",
+        "changes": [
+          "Added custom session presets and sound alerts",
+          "Fixed background timer drift on mobile devices"
+        ]
+      }
+    ],
+    "privacyPolicy": {
+      "dataCollection": "Focus Timer collects user data such as the duration of focus sessions and the number of sessions completed.",
+      "thirdPartyServices": "Focus Timer does not use any third-party services.",
+      "permissions": "Focus Timer requires access to the device's storage to save focus sessions.",
+      "childrensPrivacy": "Focus Timer is not suitable for children.",
+      "contactEmail": "support@focus-timer.com"
+    }
+  },
+  {
+    "id": "habit-tracker",
+    "name": "Habit Tracker",
+    "tagline": "Build Better Habits",
+    "version": "2.3.1",
+    "build": "58",
+    "lastUpdated": "2026-11-20",
+    "platforms": ["ios", "android"],
+    "changelog": [
+      {
+        "version": "2.3.1",
+        "build": "58",
+        "date": "2026-11-20",
+        "changes": [
+          "Introduced streak tracking and reminders for habits",
+          "Improved UI for habit creation and tracking"
+        ]
+      }
+    ],
+    "privacyPolicy": {
+      "dataCollection": "Habit Tracker collects user data such as habit completion rates and streaks.",
+      "thirdPartyServices": "Habit Tracker uses Firebase for analytics and crash reporting.",
+      "permissions": "Habit Tracker requires access to notifications to send reminders.",
+      "childrensPrivacy": "Habit Tracker is not suitable for children.",
+      "contactEmail": "support@habit-tracker.com"
+    }
+  },
+  {
+    "id": "meditation-app",
+    "name": "Meditation App",
+    "tagline": "Find Your Inner Peace",
+    "version": "3.0.5",
+    "build": "75",
+    "lastUpdated": "2026-10-15",
+    "platforms": ["ios", "android", "windows"],
+    "changelog": [
+      {
+        "version": "3.0.5",
+        "build": "75",
+        "date": "2026-10-15",
+        "changes": [
+          "Added new guided meditation sessions and background music options",
+          "Fixed issues with session tracking and progress visualization"
+        ]
+      }
+    ],
+    "privacyPolicy": {
+      "dataCollection": "Meditation App collects user data such as meditation session duration and frequency.",
+      "thirdPartyServices": "Meditation App uses Google Analytics for usage tracking.",
+      "permissions": "Meditation App requires access to the device's microphone for guided sessions.",
+      "childrensPrivacy": "Meditation App is not suitable for children.",
+      "contactEmail": "support@meditation-app.com"
+    }
+  }
+]
